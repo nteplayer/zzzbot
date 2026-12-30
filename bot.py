@@ -22,10 +22,13 @@ HERE = Path(__file__).parent
 DB_FILE, KEY_FILE = HERE / "users.json", HERE / "secret.key"
 CODES_URL = "https://hoyo-codes.seria.moe/codes?game={}"
 
+# Основная игра — Zenless Zone Zero. Genshin Impact и Honkai: Star Rail
+# остаются доступными как дополнительные поддерживаемые игры.
+# Порядок важен: ZZZ отображается первой в ответах и обработке.
 GAMES = {
+    genshin.Game.ZZZ: ("Zenless Zone Zero", "nap"),
     genshin.Game.GENSHIN: ("Genshin Impact", "genshin"),
     genshin.Game.STARRAIL: ("Honkai: Star Rail", "hkrpg"),
-    genshin.Game.ZZZ: ("Zenless Zone Zero", "nap"),
 }
 
 if not KEY_FILE.exists():
@@ -241,9 +244,15 @@ def guarded(fn, need_cookies=False):
 
 async def cmd_start(update, ctx):
     await update.message.reply_text(
-        "/cookies СТРОКА: подключить аккаунт\n/status: энергия и дела\n/daily: отметка\n"
-        "/redeem КОД: активировать код\n/threshold 40: за сколько до максимума напоминать (0 = выкл)\n"
-        "/forget: удалить мои данные\n\nВладелец бота технически может получить доступ к cookies.")
+        "🤖 Бот напоминаний HoYoverse\n"
+        "⭐ Основная игра: Zenless Zone Zero (ZZZ)\n"
+        "Также поддерживаются Genshin Impact и Honkai: Star Rail.\n\n"
+        "/cookies СТРОКА: подключить аккаунт\n/status: энергия и дела по всем поддерживаемым играм\n"
+        "/daily: ежедневная отметка по всем играм\n"
+        "/redeem КОД: активировать код\n"
+        "/threshold 40: за сколько до максимума напоминать (0 = выкл)\n"
+        "/forget: удалить мои данные\n\n"
+        "Владелец бота технически может получить доступ к cookies.")
 
 
 async def cmd_cookies(update, ctx):

@@ -1,0 +1,5 @@
+genshin==1.7.32
+python-telegram-bot[job-queue]==22.8
+python-dotenv
+aiohttp
+cryptography

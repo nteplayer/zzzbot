@@ -90,10 +90,10 @@ async def notes(client, game, a):
             todo.append("Лотерея не получена")
         bounty = n.hollow_zero.bounty_commission
         if bounty and not bounty.completed:
-            todo.append(f"Заказы на награду: {bounty.cur_completed}/{bounty.total}")
+            todo.append(f"Неделя, Каверна, заказы на награду: {bounty.cur_completed}/{bounty.total}")
         points = n.hollow_zero.investigation_point
         if points and points.num < points.total:
-            todo.append(f"Очки исследования: {points.num}/{points.total}")
+            todo.append(f"Неделя, Каверна, очки исследования: {points.num}/{points.total}")
         if n.weekly_task and not n.weekly_task.completed:
             todo.append(f"Еженедельки: {n.weekly_task.cur_point}/{n.weekly_task.max_point}")
         b = n.battery_charge
@@ -104,7 +104,7 @@ async def notes(client, game, a):
         if n.current_train_score < n.max_train_score:
             todo.append(f"Ежедневки: {n.current_train_score}/{n.max_train_score}")
         if n.current_rogue_score < n.max_rogue_score:
-            todo.append(f"Очки за неделю: {n.current_rogue_score}/{n.max_rogue_score}")
+            todo.append(f"Неделя, вселенная / валютные войны: {n.current_rogue_score}/{n.max_rogue_score}")
         if n.remaining_weekly_discounts:
             todo.append(f"Еженедельные боссы, осталось наград: {n.remaining_weekly_discounts}")
         return (n.current_stamina, n.max_stamina,
@@ -289,9 +289,14 @@ async def each_game(update, make):
 
 async def cmd_status(update, ctx):
     async def make(client, game, a):
-        cur, top, secs, todo, _ = await notes(client, game, a)
+        cur, top, secs, todo, n = await notes(client, game, a)
         tail = "\n".join("• " + t for t in todo) or "Всё сделано 🎉"
-        return energy_text(game, a, cur, top, secs) + "\n\n" + tail
+        limit = ""
+        if game == genshin.Game.ZZZ:
+            points = n.hollow_zero.investigation_point
+            if points:  # показываем всегда, даже когда лимит набран
+                limit = f"\n🏅 Каверна, недельный лимит: {points.num}/{points.total}"
+        return energy_text(game, a, cur, top, secs) + limit + "\n\n" + tail
     await each_game(update, make)
 
 

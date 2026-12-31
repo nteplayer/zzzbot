@@ -17,7 +17,8 @@ logging.basicConfig(level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)  # не писать токен бота в логи
 
 OWNER = int(os.getenv("OWNER_ID", "0"))
-TZ = ZoneInfo(os.getenv("TZ_NAME", "Europe/Amsterdam"))
+TZ = ZoneInfo(os.getenv("TZ_NAME", "Europe/Moscow"))
+MSK = dt.timezone(dt.timedelta(hours=3))  # время в сообщениях об энергии
 HERE = Path(__file__).parent
 DB_FILE, KEY_FILE = HERE / "users.json", HERE / "secret.key"
 CODES_URL = "https://hoyo-codes.seria.moe/codes?game={}"
@@ -120,8 +121,8 @@ async def notes(client, game, a):
 
 def energy_text(game, a, cur, top, secs) -> str:
     h, rest = divmod(max(secs, 0), 3600)
-    when = dt.datetime.now(TZ) + dt.timedelta(seconds=max(secs, 0))
-    at = f" (в {when:%H:%M, %d.%m})" if secs > 0 else ""
+    when = dt.datetime.now(MSK) + dt.timedelta(seconds=max(secs, 0))
+    at = f" (в {when:%H:%M, %d.%m} МСК)" if secs > 0 else ""
     return (f"🎮 {GAMES[game][0]}\n🆔 {a.uid} {a.nickname}\n🌍 {a.server_name}\n"
             f"🔋 Энергия: {cur}/{top}\n🕒 До полной: {h} ч {rest // 60} мин{at}")
 

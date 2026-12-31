@@ -142,6 +142,12 @@ async def redeem(client, game, a, code, rewards="") -> tuple[str, bool]:
                 f"Вручную: {site}?code={code}"), False
 
 
+CODE_SITES = {
+    genshin.Game.ZZZ: "https://zenless.hoyoverse.com/redemption",
+    genshin.Game.STARRAIL: "https://hsr.hoyoverse.com/gift",
+}
+
+
 # ---------- фоновые задачи ----------
 
 async def for_everyone(ctx, action):
@@ -180,7 +186,7 @@ async def job_energy(ctx):
     async def act(send, user, client, game, a):
         cur, top, secs, _, n = await notes(client, game, a)
         gap = user.get("gap", 40)  # напоминать, когда до максимума осталось gap или меньше
-        if gap and cur >= top - gap:
+        if game != genshin.Game.GENSHIN and gap and cur >= top - gap:
             await send("📢 Энергия почти полная!\n" + energy_text(game, a, cur, top, secs))
         if game == genshin.Game.ZZZ:
             done = n.video_store_state.name == "REVENUE_AVAILABLE"
@@ -203,18 +209,18 @@ async def job_codes(ctx):
                 logging.exception("Не получил коды для %s", slug)
 
     async def act(send, user, client, game, a):
-        used = user.setdefault("codes", [])
+        if game not in CODE_SITES:  # о кодах Genshin не пишем
+            return
+        seen = user.setdefault("codes", [])
         for c in lists.get(game, []):
             key = f"{game.value}:{c['code']}"
-            if key in used:
+            if key in seen:
                 continue
-            text, done = await redeem(client, game, a, c["code"], c.get("rewards", ""))
-            if done:
-                used.append(key)
-                save()
-            if text:
-                await send(text)
-            await asyncio.sleep(6)  # кулдаун активации
+            reward = f"\nНаграды: {c['rewards']}" if c.get("rewards") else ""
+            await send(f"🆕 Новый код: {GAMES[game][0]}\n{c['code']}{reward}\n"
+                       f"Активировать: {CODE_SITES[game]}?code={c['code']}")
+            seen.append(key)
+            save()
     await for_everyone(ctx, act)
 
 
